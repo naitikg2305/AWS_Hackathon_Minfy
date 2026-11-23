@@ -4,6 +4,15 @@ All team members: append your updates here after every push so everyone sees the
 
 ---
 
+## 2026-11-23 — Naitik: MCP made Quick-ready for the Dec 8 AWS demo
+
+- New runtime `pipeline_leak_mcp_quick` (OAuth via Cognito, `CUSTOM_JWT`); tested like Quick calls it: no token 401, bad token 403, FP-001 ~11 s, LK-003 ~19 s, verdicts correct. Quick allows 300 s per tool call.
+- Fixed the MCP tool returning only the agent's last turn (verdict line was lost); now full answer, verdict first.
+- Quick itself not yet subscribed: `agentcore-deploy/quick/enable-quick.sh` (Naitik runs it; sandbox blocks identity changes from Claude), then `docs/quick-mcp-integration.md` §Connect Quick. Jaideep already exists in Identity Center and gets added to `quick-admin-pro`.
+- Sonnet 4.5 is LEGACY (EOL 2027-04-08) — fine for Dec 8, upgrade after.
+
+---
+
 ## 2026-10-22 — Naitik: Minfy hostnames live — pipeline.minfytech.com (website) + pipeline-app.minfytech.com (app)
 
 ### What changed

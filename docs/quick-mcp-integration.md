@@ -171,3 +171,31 @@ diagram is near-zero cost; Quick itself is the expense.
 - AWS blog: Connect an AgentCore Runtime hosted MCP server to Amazon Quick —
   https://aws.amazon.com/blogs/machine-learning/connect-an-agentcore-runtime-hosted-mcp-server-to-amazon-quick/
 - Amazon Quick pricing — https://aws.amazon.com/quick/pricing/
+
+
+## Connect Quick (2026-11-23 — server side DONE, Quick side TO DO)
+
+Server side, built and tested end to end with OAuth (`src/tests/e2e_mcp_oauth.py`):
+- Runtime **`pipeline_leak_mcp_quick`** (protocol MCP, `CUSTOM_JWT`), same tools as the IAM runtime.
+- Cognito pool `pipeline-leak-mcp-quick`, resource server scope `pipeline-leak-mcp/invoke`, app client `amazon-quick`
+  (client credentials). Non-secret values: `~/Documents/minfy-handoffs/quick-mcp-cognito.env` (Naitik's machine).
+- No token → 401, bad token → 403. Token lifetime 3600 s; Quick fetches a new one with client credentials.
+- Timings with OAuth: initialize ~5 s, tools/list ~2 s, FP-001 ~11 s, LK-003 ~19 s. Quick's per-tool limit is 300 s.
+- Fix in `mcp_server.py`: the tool now returns every assistant text block with the CLASSIFICATION/SEVERITY lines
+  first (it used to return only the agent's last turn, which dropped the verdict).
+
+Quick side:
+1. `AWS_PROFILE=minfy-rnd agentcore-deploy/quick/enable-quick.sh` (Identity Center group/user + Quick trial).
+2. Sign in to Quick via the AWS access portal. **Integrations → Actions → Model Context Protocol → +**.
+   - Name: `Minfy pipeline intelligence`. Description (Quick's model routes on this): "Investigates natural-gas
+     pipeline SCADA alarms and decides LEAK or FALSE POSITIVE with cited evidence, isolation valves and PHMSA
+     reporting status. Use for any question about a pipeline alarm, pressure drop, station ST-01..ST-08 or event
+     LK-/FP- IDs."
+   - MCP server endpoint: `https://bedrock-agentcore.us-east-1.amazonaws.com/runtimes/<URL-encoded ARN of
+     pipeline_leak_mcp_quick>/invocations?qualifier=DEFAULT`
+   - Authentication: **Service authentication** (2-legged OAuth). Client ID `6qim6vgrdle30pjum5sidkv16b`, client secret from
+     `aws cognito-idp describe-user-pool-client ... --query UserPoolClient.ClientSecret`, token URL `https://pipeline-leak-mcp-kzei6y5na.auth.us-east-1.amazoncognito.com/oauth2/token`,
+     scope `pipeline-leak-mcp/invoke`.
+   - Create and continue; wait until the action shows Available. Share with Jaideep.
+3. Create a chat agent "Pipeline Ops" → Actions → Link actions → this integration → Test action APIs.
+4. Ask: "List the leak alarms" then "Was the alarm at ST-03 on Jan 27 around midnight a leak? Investigate it."

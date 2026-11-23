@@ -55,6 +55,38 @@
         "idleRuntimeSessionTimeout": 300,
         "maxLifetime": 1800
       }
+    },
+    {
+      "name": "pipeline_leak_mcp_quick",
+      "build": "CodeZip",
+      "entrypoint": "mcp_server.py",
+      "codeLocation": "app/pipeline_leak_agent/",
+      "runtimeVersion": "PYTHON_3_12",
+      "networkMode": "PUBLIC",
+      "instrumentation": {
+        "enableOtel": false
+      },
+      "protocol": "MCP",
+      "authorizerType": "CUSTOM_JWT",
+      "description": "MCP server for Amazon Quick: same tools as pipeline_leak_mcp, OAuth (Cognito client-credentials JWT) instead of IAM.",
+      "envVars": [
+        {
+          "name": "MODEL_ID",
+          "value": "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+        }
+      ],
+      "lifecycleConfiguration": {
+        "idleRuntimeSessionTimeout": 300,
+        "maxLifetime": 1800
+      },
+      "authorizerConfiguration": {
+        "customJwtAuthorizer": {
+          "discoveryUrl": "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_KZei6Y5NA/.well-known/openid-configuration",
+          "allowedClients": [
+            "6qim6vgrdle30pjum5sidkv16b"
+          ]
+        }
+      }
     }
   ],
   "memories": [],

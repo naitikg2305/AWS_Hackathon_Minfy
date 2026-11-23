@@ -75,7 +75,21 @@ def investigate_pipeline_event(
         f"between {start_time} and {end_time}. Is this a real leak or a false positive? "
         f"Follow the full 3-phase workflow."
     )
-    return str(agent(prompt))
+    result = agent(prompt)
+    # The agent often writes the verdict, then calls more tools, then writes the rest. str(result) is only the
+    # LAST assistant turn, which drops the CLASSIFICATION/SEVERITY lines. Return every assistant text block.
+    parts = [
+        block["text"].strip()
+        for msg in agent.messages
+        if msg.get("role") == "assistant"
+        for block in msg.get("content", [])
+        if isinstance(block, dict) and block.get("text", "").strip()
+    ]
+    text = "\n\n".join(parts) or str(result)
+    # put the verdict lines first even if the model narrated before them
+    lines = text.splitlines()
+    head = [l for l in lines if l.strip().upper().startswith(("CLASSIFICATION:", "SEVERITY:"))][:2]
+    return "\n".join(head + [""] + lines) if head and not lines[0].strip().upper().startswith("CLASSIFICATION:") else text
 
 
 @mcp.tool()
