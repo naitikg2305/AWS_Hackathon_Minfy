@@ -173,7 +173,7 @@ diagram is near-zero cost; Quick itself is the expense.
 - Amazon Quick pricing — https://aws.amazon.com/quick/pricing/
 
 
-## Connect Quick (2026-11-23 — server side DONE, Quick side TO DO)
+## Connect Quick (DONE 2026-11-24 — see docs/demo-guide-quick.md)
 
 Server side, built and tested end to end with OAuth (`src/tests/e2e_mcp_oauth.py`):
 - Runtime **`pipeline_leak_mcp_quick`** (protocol MCP, `CUSTOM_JWT`), same tools as the IAM runtime.
@@ -199,3 +199,11 @@ Quick side:
    - Create and continue; wait until the action shows Available. Share with Jaideep.
 3. Create a chat agent "Pipeline Ops" → Actions → Link actions → this integration → Test action APIs.
 4. Ask: "List the leak alarms" then "Was the alarm at ST-03 on Jan 27 around midnight a leak? Investigate it."
+
+### What actually happened (2026-11-24)
+- The public API has no MCP connector type (`CreateActionConnector` rejects MCP); created in the UI: Customize →
+  Connectors → Create → Cloud connector → Model Context Protocol. Quick auto-discovered the Cognito token URL from the
+  401's OAuth metadata. Auth: **Service-to-service OAuth**. Quick classified `investigate_pipeline_event` as a write
+  tool (no read-only hint) → permission "Let users choose".
+- `CreateAgent` via API succeeded but the agent never appeared in the UI → deleted; built in the UI with Customize →
+  Agents → Create → From chat (agent builder), published, shared with Jaideep as Viewer.

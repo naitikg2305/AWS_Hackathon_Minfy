@@ -8,6 +8,12 @@ invoke-agent-runtime with a JSON-RPC body.
 Design: ONE tool wraps the whole agent (prompt + 6 tools) so the 20/20 validated behavior is what every
 client gets, rather than letting the client's model re-derive the leak call from the raw tools.
 """
+import json
+import logging
+import sys
+import time
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -27,6 +33,20 @@ from tools import (
 )
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
+
+# One JSON line per tool call on stdout -> CloudWatch Logs (/aws/bedrock-agentcore/runtimes/<runtime-id>-DEFAULT).
+# The same run_id is printed at the bottom of every answer, so a run seen in Amazon Quick can be matched to the log.
+_log = logging.getLogger("minfy.mcp")
+_handler = logging.StreamHandler(sys.stdout)
+_handler.setFormatter(logging.Formatter("%(message)s"))
+_log.addHandler(_handler)
+_log.setLevel(logging.INFO)
+_log.propagate = False
+
+
+def _audit(event: str, **fields) -> None:
+    _log.info(json.dumps({"marker": "MINFY_MCP", "event": event,
+                          "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), **fields}))
 
 # stateless_http=True is required on AgentCore Runtime; the service routes to 0.0.0.0:8000/mcp.
 mcp = FastMCP("pipeline-leak-agent", host="0.0.0.0", port=8000, stateless_http=True)
@@ -63,6 +83,10 @@ def investigate_pipeline_event(
         end_time: ISO-8601 end of the window, e.g. "2026-01-28T00:25:00".
         event_id: Optional alarm/event label such as "LK-003" or "FP-001" for the report header.
     """
+    run_id = uuid.uuid4().hex[:8]
+    started = time.time()
+    _audit("tool_start", run_id=run_id, tool="investigate_pipeline_event", station_id=station_id,
+           start_time=start_time, end_time=end_time, event_id=event_id)
     agent = Agent(
         model=load_model(),
         system_prompt=SYSTEM_PROMPT,
@@ -89,7 +113,13 @@ def investigate_pipeline_event(
     # put the verdict lines first even if the model narrated before them
     lines = text.splitlines()
     head = [l for l in lines if l.strip().upper().startswith(("CLASSIFICATION:", "SEVERITY:"))][:2]
-    return "\n".join(head + [""] + lines) if head and not lines[0].strip().upper().startswith("CLASSIFICATION:") else text
+    text = "\n".join(head + [""] + lines) if head and not lines[0].strip().upper().startswith("CLASSIFICATION:") else text
+    secs = time.time() - started
+    verdict = head[0].split(":", 1)[1].strip() if head else "UNKNOWN"
+    _audit("tool_end", run_id=run_id, tool="investigate_pipeline_event", event_id=event_id,
+           verdict=verdict, seconds=round(secs, 1))
+    return (f"{text}\n\n---\nInvestigated live by the Minfy pipeline agent on Amazon Bedrock AgentCore · "
+            f"run `{run_id}` · {secs:.1f} s · {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
 
 
 @mcp.tool()
@@ -120,6 +150,7 @@ def list_alarm_events(kind: str = "all") -> str:
                 f"{r['event_id']} | {r['station_id']} | {(ts - pd.Timedelta(hours=1)).isoformat()} | "
                 f"{(ts + pd.Timedelta(minutes=30)).isoformat()} | false_positive ({r['fp_type']})"
             )
+    _audit("tool_call", tool="list_alarm_events", kind=kind, rows=len(rows))
     header = "event_id | station | window_start | window_end | labeled_type"
     return "\n".join([header] + rows) if rows else "No events found. kind must be all, leak, or false_positive."
 

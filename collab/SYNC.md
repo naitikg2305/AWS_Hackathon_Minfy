@@ -4,6 +4,17 @@ All team members: append your updates here after every push so everyone sees the
 
 ---
 
+## 2026-11-24 — Naitik: Amazon Quick → MCP → AgentCore working end to end (Dec 8 demo ready)
+
+- Quick account `minfy-rnd-quick` (Enterprise trial to ~Dec 23, Identity Center; Naitik + Jaideep = Admin Pro).
+- Connector "Minfy pipeline intelligence" (MCP, service-to-service OAuth via Cognito) → runtime `pipeline_leak_mcp_quick`. Agent **Pipeline Ops** (only this connector, web search off), shared with Jaideep.
+- Verified in Quick: LK-003 → LEAK (19.9 s), FP-001 → FALSE POSITIVE (12.4 s), FP-003 → FALSE POSITIVE (12.1 s); vague questions trigger list_alarm_events first.
+- Proof: answers end with `Investigated live … run <id>`; `agentcore-deploy/quick/show-quick-calls.sh --follow` prints matching IDs from CloudWatch.
+- Demo guide for Jaideep: `docs/demo-guide-quick.md`. Use FP-003, not FP-001 (FP-001's "compressor start" label disagrees with the data).
+- Website `pipeline.minfytech.com` still says the Quick link is "illustrative" — it's now real; update the copy if Sujoy wants.
+
+---
+
 ## 2026-11-23 — Naitik: MCP made Quick-ready for the Dec 8 AWS demo
 
 - New runtime `pipeline_leak_mcp_quick` (OAuth via Cognito, `CUSTOM_JWT`); tested like Quick calls it: no token 401, bad token 403, FP-001 ~11 s, LK-003 ~19 s, verdicts correct. Quick allows 300 s per tool call.
