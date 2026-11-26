@@ -47,3 +47,7 @@ Tools: `query_scada`, `check_operational_context`, `locate_leak`
 - All 3 tested: real leaks correctly have no operational cause + sustained mass balance deficit
 - False positives correctly identified (compressor starts, temp line pack)
 - Localization accuracy: 0.1-8.4 mile error across 3 tested leaks
+
+## 2026-11-26 — marketing site refresh
+- [x] Replaced video (`website/site/assets/pipeline-demo.mp4`, 5:00, 16 MB) and poster; cache-bust `?v=2`.
+- [x] Renamed Amazon Quick → AWS Quick; removed "illustrative/intended" wording; live at https://pipeline.minfytech.com/.

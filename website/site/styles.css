@@ -6,7 +6,7 @@
 
 .recognition{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--muted);padding:25px 0 6px}.recognition-mark{color:var(--blue);font-size:24px}.recognition strong{color:var(--ink);font-weight:500}@media(max-width:760px){.recognition{font-size:12px;align-items:flex-start;padding-top:20px}}
 
-/* Amazon Quick demo emphasis, preserving the Minfy visual system. */
+/* AWS Quick demo emphasis, preserving the Minfy visual system. */
 .hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px;margin-top:24px}
 .hero-actions .button{font-size:14px;padding:15px 18px;gap:18px}
 .hero-actions .text-link{margin-top:0;font-size:13px;gap:14px}

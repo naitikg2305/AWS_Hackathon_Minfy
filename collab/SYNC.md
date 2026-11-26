@@ -258,3 +258,6 @@ The validation script is also a good reference for how to call the tools.
 - `src/tools/query_scada.py` — aggregated SCADA summary for station + time window
 - `src/tools/check_operational_context.py` — compressor/valve/temp false positive detection
 - `src/tools/locate_leak.py` — pressure gradient localization with valve mapping
+
+## 2026-11-26 — Naitik: marketing site update (pipeline.minfytech.com)
+- New 5-min demo video + matching poster; "Amazon Quick" → "AWS Quick" everywhere; Quick/MCP section now says the connection is live and verified (was "illustrative"). Redeployed via `website/deploy-website.sh` (S3 sync + CloudFront invalidation).
