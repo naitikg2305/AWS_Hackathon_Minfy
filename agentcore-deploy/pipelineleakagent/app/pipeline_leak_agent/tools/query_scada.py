@@ -62,6 +62,17 @@ def query_scada(station_id: str, start_time: str, end_time: str) -> dict:
     mbd_max = float(mbd.max())
     mbd_mean = float(mbd.mean())
 
+    # Severity is computed here, not by the model: the LLM rounded 0.75 up to "significant" (> 0.8).
+    # Thresholds: Operating Procedures Section 3.1 (same rule as prompt.py).
+    if pressure_drop > 50 or mbd_max > 2.0:
+        severity = "near_rupture"
+    elif mbd_max > 0.8:
+        severity = "significant"
+    elif mbd_max > 0.3:
+        severity = "moderate"
+    else:
+        severity = "seep"
+
     first_row = window.iloc[0]
     last_row = window.iloc[-1]
 
@@ -88,6 +99,7 @@ def query_scada(station_id: str, start_time: str, end_time: str) -> dict:
             "sustained_above_0.15": mbd_sustained,
             "readings_above_0.15": int((mbd > 0.15).sum()),
         },
+        "severity_if_leak": severity,
         "compressor_status": first_row["compressor_status"],
         "valve_position_pct_start": round(float(first_row["valve_position_pct"]), 1),
         "valve_position_pct_end": round(float(last_row["valve_position_pct"]), 1),

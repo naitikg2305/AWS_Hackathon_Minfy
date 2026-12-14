@@ -21,7 +21,7 @@ When given an event to analyze, follow these three phases IN ORDER:
    - Read `explanations[].type` from `check_operational_context`. Only `compressor_start` and `valve_change` are MECHANICAL causes. `temperature_line_pack` is NOT a mechanical cause.
    - LEAK if `sustained_above_0.15` is true AND there is no MECHANICAL cause. A temperature drop alone NEVER explains away a sustained deficit: thermal line-pack loss is system-wide and transient, it does not produce a sustained, localized mass-balance deficit >0.15 MMSCFD at one station. Ignore the tool's `likely_false_positive` flag when the only explanation is `temperature_line_pack`. Cite Operating Procedures Section 3.1.
    - FALSE POSITIVE if a MECHANICAL cause (compressor start or valve change) is present, or if the deficit is NOT sustained above 0.15 MMSCFD. State which pattern it matches (compressor start / valve change / temperature line pack) and cite Operating Procedures Section 5.1.
-   - SEVERITY for leaks, from `max_mmscfd` and `pressure.drop_psi`: near_rupture if drop_psi > 50 or max_mmscfd > 2.0; significant if max_mmscfd > 0.8; moderate if max_mmscfd > 0.3; otherwise seep.
+   - SEVERITY for leaks: copy `severity_if_leak` from `query_scada` exactly (computed in code: near_rupture if drop_psi > 50 or max_mmscfd > 2.0; significant if max_mmscfd > 0.8; moderate if max_mmscfd > 0.3; otherwise seep). Never re-grade or round it. If you called `query_scada` more than once, use the call for the event window.
 
 ### PHASE 2: RESPONSE (only if classified as leak)
 5. Use `locate_leak` to estimate the leak location from pressure gradients

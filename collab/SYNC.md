@@ -261,3 +261,8 @@ The validation script is also a good reference for how to call the tools.
 
 ## 2026-11-26 — Naitik: marketing site update (pipeline.minfytech.com)
 - New 5-min demo video + matching poster; "Amazon Quick" → "AWS Quick" everywhere; Quick/MCP section now says the connection is live and verified (was "illustrative"). Redeployed via `website/deploy-website.sh` (S3 sync + CloudFront invalidation).
+
+## 2026-12-14 — Naitik: severity computed in code (AgentCore agent)
+- `agentcore-deploy/.../tools/query_scada.py` now returns `severity_if_leak` (near_rupture / significant / moderate / seep, same thresholds as before); `prompt.py` tells the model to copy it instead of grading. The LLM had been rounding (0.75 called "significant").
+- Redeployed all 3 runtimes (same ARNs/endpoints). `eval_agentcore_events.py`: 20/20 verdicts correct. Every leak now grades "moderate" from SCADA (labels differ: SCADA max deficit 0.55-0.74 vs label rates 0.18-2.4).
+- Known, not fixed: `list_alarm_events` still prints the label severity; `locate_leak` misses LK-001/LK-003/LK-004 labels by 5-10 mi; compressor-start FPs are explained as temperature line pack.

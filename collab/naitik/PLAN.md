@@ -51,3 +51,8 @@ Tools: `query_scada`, `check_operational_context`, `locate_leak`
 ## 2026-11-26 — marketing site refresh
 - [x] Replaced video (`website/site/assets/pipeline-demo.mp4`, 5:00, 16 MB) and poster; cache-bust `?v=2`.
 - [x] Renamed Amazon Quick → AWS Quick; removed "illustrative/intended" wording; live at https://pipeline.minfytech.com/.
+
+## 2026-12-14 — AWS Quick built-in connector (ISV intake)
+- [x] Severity computed in code + redeploy + eval 20/20
+- [ ] Per-user OAuth for Quick: Cognito app client (auth code + PKCE, 11 callback URLs), managed login v2, add client to runtime allowedClients, test user, pool hardening; test as a Quick custom connector
+- [ ] Drop label severity from `list_alarm_events` output; consider readOnlyHint on both tools

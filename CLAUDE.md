@@ -152,6 +152,7 @@ generate_incident_report(event_data: dict) -> dict
 - `agentcore deploy` resets the X-Ray Default indexing rule to 100% every time; set it back to 1% after each deploy (`aws xray update-indexing-rule --name Default --rule '{"Probabilistic":{"DesiredSamplingPercentage":1}}'`).
 - Quick MCP connectors and the agents users see can only be created in the Quick UI (API has no MCP connector type; API-created agents don't appear in the UI). Quick description fields reject apostrophes and slashes.
 - The UI parses the agent's answer from its first two lines (`CLASSIFICATION: LEAK|FALSE POSITIVE`, `SEVERITY: ...`). Keep that contract in the system prompt.
+- Leak SEVERITY is computed in code (`severity_if_leak` in `agentcore-deploy/.../tools/query_scada.py`, since 2026-12-14); the prompt (`prompt.py`) tells the model to copy it. Don't move grading back into the prompt: the model rounded 0.75 up to "significant" (> 0.8).
 
 ## Git Sync Rule (ALWAYS FOLLOW THIS — MANDATORY FOR EVERY CLAUDE SESSION)
 
