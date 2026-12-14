@@ -12,7 +12,7 @@ PHMSA_THRESHOLDS = {
 
 
 @tool
-def get_regulatory_guidance(leak_rate_mmscfd: float, duration_hours: float = 0, has_injury: bool = False, has_fire: bool = False) -> str:
+def get_regulatory_guidance(leak_rate_mmscfd: float, duration_hours: float = 0, has_injury: bool = False, has_fire: bool = False, emergency_shutdown: bool = False) -> str:
     """Determine PHMSA reporting requirements based on leak parameters. Calculates cumulative gas loss and checks against federal thresholds.
 
     Args:
@@ -20,6 +20,8 @@ def get_regulatory_guidance(leak_rate_mmscfd: float, duration_hours: float = 0, 
         duration_hours: How long the leak has been active (hours). 0 if just detected.
         has_injury: Whether any injury or death has occurred.
         has_fire: Whether fire or explosion has occurred.
+        emergency_shutdown: True only if an Emergency Shutdown (ESD, Operating Procedures 4.1) is activated.
+            Closing segment isolation valves (Operating Procedures 3.2) is NOT an ESD.
     """
     cumulative_mmscf = leak_rate_mmscfd * (duration_hours / 24)
     threshold = PHMSA_THRESHOLDS["gas_volume_mmscf"]
@@ -38,13 +40,18 @@ def get_regulatory_guidance(leak_rate_mmscfd: float, duration_hours: float = 0, 
         triggers.append("Fire/explosion — immediate NRC notification required per 49 CFR 191.5")
     if cumulative_mmscf >= threshold:
         triggers.append(f"Cumulative release {cumulative_mmscf:.2f} MMSCF EXCEEDS {threshold} MMSCF threshold — NRC notification required per 49 CFR 191.5")
-    if leak_rate_mmscfd >= 1.0:
-        triggers.append("Leak rate >=1.0 MMSCFD — ESD may be required per Operating Procedures Section 4.1")
+    if emergency_shutdown:
+        triggers.append("Emergency shutdown of pipeline facilities — NRC notification within 1 hour per 49 CFR 191.5")
+    esd_note = ("ESD REQUIRED: confirmed leak rate >1.0 MMSCFD (Operating Procedures 4.1); activating it makes NRC "
+                "notification within 1 hour mandatory (49 CFR 191.5)." if leak_rate_mmscfd > 1.0 else
+                "ESD not indicated by leak rate (<=1.0 MMSCFD, Operating Procedures 4.1). Segment isolation "
+                "(Operating Procedures 3.2) is not an emergency shutdown and does not by itself require NRC notification.")
 
     lines = [
         f"LEAK RATE: {leak_rate_mmscfd:.2f} MMSCFD | DURATION: {duration_hours:.1f} hrs",
         f"CUMULATIVE RELEASE: {cumulative_mmscf:.2f} MMSCF (threshold: {threshold} MMSCF)",
         f"TIME TO THRESHOLD: {days_to_threshold:.1f} days ({hours_to_threshold:.1f} hrs) at current rate",
+        esd_note,
         "",
     ]
 

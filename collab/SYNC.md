@@ -266,3 +266,10 @@ The validation script is also a good reference for how to call the tools.
 - `agentcore-deploy/.../tools/query_scada.py` now returns `severity_if_leak` (near_rupture / significant / moderate / seep, same thresholds as before); `prompt.py` tells the model to copy it instead of grading. The LLM had been rounding (0.75 called "significant").
 - Redeployed all 3 runtimes (same ARNs/endpoints). `eval_agentcore_events.py`: 20/20 verdicts correct. Every leak now grades "moderate" from SCADA (labels differ: SCADA max deficit 0.55-0.74 vs label rates 0.18-2.4).
 - Known, not fixed: `list_alarm_events` still prints the label severity; `locate_leak` misses LK-001/LK-003/LK-004 labels by 5-10 mi; compressor-start FPs are explained as temperature line pack.
+
+## 2026-12-14 (later) — Naitik: agent answer-quality fixes for the AWS Quick listing
+- `locate_leak`: gradient direction was inverted (now drop_to/total); returns `location_confidence`, `search_range_miles`, and isolation per Operating Procedures 3.2 incl. `if_pressure_holds` widen-to-block-valves fallback. All 5 labelled leaks now fall inside the search range.
+- `get_regulatory_guidance`: `emergency_shutdown` flag; ESD only per Operating Procedures 4.1 (>1.0 MMSCFD, fire, >900 psi); segment isolation is not an ESD.
+- `prompt.py`: one NRC conclusion, cite only 49 CFR 191.5 / 191.3 / Form 7100.1, draft NRC only when required now, location as estimate + range, answer written once after all tool calls.
+- `mcp_server.py`: `_clean_answer` (drops narration + repeated verdict lines), `list_alarm_events` no longer prints answer-key labels (severity/rate/mile/cause), both tools `readOnlyHint`.
+- Redeployed; eval 20/20; 6 form prompts re-run live and clean. Compressor-start FPs still read as temperature line pack: the SCADA compressor flags sit 5-13 h away from those labels (data, not code).

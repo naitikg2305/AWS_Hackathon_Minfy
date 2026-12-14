@@ -55,4 +55,4 @@ Tools: `query_scada`, `check_operational_context`, `locate_leak`
 ## 2026-12-14 — AWS Quick built-in connector (ISV intake)
 - [x] Severity computed in code + redeploy + eval 20/20
 - [ ] Per-user OAuth for Quick: Cognito app client (auth code + PKCE, 11 callback URLs), managed login v2, add client to runtime allowedClients, test user, pool hardening; test as a Quick custom connector
-- [ ] Drop label severity from `list_alarm_events` output; consider readOnlyHint on both tools
+- [x] Drop label severity from `list_alarm_events` output; readOnlyHint on both tools; locate_leak/NRC/narration fixes (redeployed, eval 20/20)

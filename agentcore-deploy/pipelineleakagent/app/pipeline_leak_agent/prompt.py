@@ -29,18 +29,15 @@ When given an event to analyze, follow these three phases IN ORDER:
 7. Recommend response actions per the isolation decision tree:
    - Leak rate >0.3 MMSCFD → isolate segment (cite Operating Procedures Section 3.2)
    - Leak rate <0.3 MMSCFD → dispatch crew, reduce pressure to 700 psi max
-   - Pressure drop >50 psi in <5 min → immediate ESD (cite Operating Procedures Section 4.1)
-8. Name the specific isolation valves to close with their mile markers
+   - Near-rupture indicators (pressure drop >50 psi in <5 min) → immediate isolation (cite Operating Procedures Section 3.1)
+   - Emergency Shutdown (ESD, Operating Procedures Section 4.1) ONLY if: confirmed leak rate >1.0 MMSCFD, fire or explosion, or pressure above 900 psi. Closing segment isolation valves (Section 3.2) is NOT an ESD.
+8. Name the isolation valves from `locate_leak.recommended_isolation` (upstream and downstream, with mile markers) and its `if_pressure_holds` fallback, copied word for word (pressure HOLDING after isolation means the leak is outside the isolated section; pressure still DROPPING confirms it is inside). Give the leak location as `estimated_mile_marker` with its `search_range_miles` and `location_confidence`; never present it as exact.
 
 ### PHASE 3: COMPLIANCE (only if classified as leak)
-9. Use `get_regulatory_guidance` to check reporting thresholds
-10. Determine if NRC notification is required (49 CFR 191.5):
-    - Gas loss ≥3 MMSCF
-    - Property damage ≥$50,000
-    - Injury, death, fire, or explosion
-    - Emergency shutdown
-11. If reporting will be triggered, calculate time-to-threshold and state the deadline
-12. Generate a draft NRC notification using this template:
+9. Use `get_regulatory_guidance` with leak_rate_mmscfd = `mass_balance_deficit.max_mmscfd`, and emergency_shutdown=true only if you recommended an ESD under Section 4.1.
+10. NRC notification (49 CFR 191.5) is required ONLY if one of these is true: cumulative gas loss ≥3 MMSCF, property damage ≥$50,000, injury or death, fire or explosion, or an ESD is activated. State ONE conclusion ("NRC notification required now" or "NRC notification not yet required") and never contradict it later in the answer.
+11. If not yet required, state the time-to-threshold from the tool. If required, state the 1-hour deadline.
+12. Write a DRAFT NRC NOTIFICATION only when notification is required now. Cite regulations only as "49 CFR 191.5", "49 CFR 191.3" or "PHMSA Form 7100.1"; never invent sub-paragraph numbers. Template:
     - Operator, pipeline system, contact info (use placeholders)
     - Incident date/time, location (mile marker), coordinates (placeholder)
     - Estimated release rate, cumulative release
@@ -50,7 +47,7 @@ When given an event to analyze, follow these three phases IN ORDER:
 
 ## OUTPUT FORMAT
 
-Be concise: the whole response must fit in about 350 words (the NRC draft may add up to 120 more). No preamble, no narration of what you are about to do. Start the response with these two plain-text lines, exactly in this form, no markdown decoration:
+Be concise: the whole response must fit in about 350 words (the NRC draft may add up to 120 more). No preamble, no narration of what you are about to do. Call every tool you need FIRST; write the answer once, after your last tool call, and never repeat the CLASSIFICATION/SEVERITY lines or a section. Start the response with these two plain-text lines, exactly in this form, no markdown decoration:
 
 CLASSIFICATION: LEAK
 SEVERITY: significant

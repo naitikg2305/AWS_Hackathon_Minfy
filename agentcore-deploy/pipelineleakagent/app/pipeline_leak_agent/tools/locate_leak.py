@@ -108,10 +108,16 @@ def locate_leak(station_id: str, event_time: str) -> dict:
         if total_drop <= 0:
             continue
 
-        # Leak is proportionally closer to the station with larger drop
-        # ratio = fraction of segment length from from_station
-        ratio = max(0.0, min(1.0, drop_from / total_drop))
+        # Leak is closer to the station with the LARGER drop, so the fraction of the segment from
+        # from_station is drop_to / total (a big drop at from_station puts the leak near it).
+        # (Before 2026-12-14 this used drop_from / total, which pointed the wrong way.)
+        ratio = max(0.0, min(1.0, drop_to / total_drop))
         seg_length = seg["length_miles"]
+        # How much the two end drops differ is how much the gradient can tell us. In this dataset the
+        # end drops at real leaks differ by only ~5-15 %, so the position inside the segment is weak.
+        imbalance = abs(drop_from - drop_to) / total_drop
+        confidence = "high" if imbalance >= 0.5 else "medium" if imbalance >= 0.25 else "low"
+        half_range = seg_length * {"high": 0.15, "medium": 0.3, "low": 0.5}[confidence]
 
         # Calculate cumulative mile marker
         cumulative_start = segments[segments["segment_id"] < seg_id]["length_miles"].sum()
@@ -121,9 +127,17 @@ def locate_leak(station_id: str, event_time: str) -> dict:
         valve_markers = [float(v.strip()) for v in str(seg["valve_locations_mile_markers"]).split(",")]
         nearest_valves = sorted(valve_markers, key=lambda v: abs(v - estimated_mile))
 
-        # Find isolation valves (one upstream, one downstream of estimated location)
+        seg_start = float(cumulative_start)
+        seg_end = float(cumulative_start + seg_length)
+        range_lo = max(seg_start, estimated_mile - half_range)
+        range_hi = min(seg_end, estimated_mile + half_range)
+
+        # Operating Procedures 3.2: close the nearest valves either side of the suspected leak; if pressure
+        # in the isolated section HOLDS, the leak is outside it -> widen to the segment's end stations.
         upstream_valves = [v for v in valve_markers if v <= estimated_mile]
         downstream_valves = [v for v in valve_markers if v >= estimated_mile]
+        up = f"mile {upstream_valves[-1]}" if upstream_valves else f"{from_st} block valve (mile {seg_start:g}, segment start)"
+        down = f"mile {downstream_valves[0]}" if downstream_valves else f"{to_st} block valve (mile {seg_end:g}, segment end)"
 
         results.append({
             "segment_id": seg_id,
@@ -134,11 +148,22 @@ def locate_leak(station_id: str, event_time: str) -> dict:
             "pressure_drop_to_station_psi": round(float(drop_to), 2),
             "estimated_mile_marker": round(float(estimated_mile), 1),
             "estimation_method": "pressure_gradient_ratio",
+            "location_confidence": confidence,
+            "search_range_miles": [round(float(range_lo), 1), round(float(range_hi), 1)],
+            "segment_miles": [seg_start, seg_end],
             "nearest_valves_mile_markers": nearest_valves,
             "recommended_isolation": {
-                "upstream_valve": f"mile {upstream_valves[-1]}" if upstream_valves else "segment start",
-                "downstream_valve": f"mile {downstream_valves[0]}" if downstream_valves else "segment end",
+                "upstream_valve": up,
+                "downstream_valve": down,
+                "if_pressure_holds": (
+                    f"Leak is outside the isolated section: widen isolation to the {from_st} and {to_st} "
+                    f"block valves (miles {seg_start:g} and {seg_end:g}) per Operating Procedures 3.2 step 5."
+                ),
             },
+            "note": (
+                f"Location confidence is {confidence}: end-station pressure drops differ by only "
+                f"{imbalance:.0%}. Report the estimate with its search range, not as an exact point."
+            ),
             "segment_maop_psi": int(seg["maop_psi"]),
         })
 
