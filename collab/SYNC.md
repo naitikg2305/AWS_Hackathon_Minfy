@@ -273,3 +273,10 @@ The validation script is also a good reference for how to call the tools.
 - `prompt.py`: one NRC conclusion, cite only 49 CFR 191.5 / 191.3 / Form 7100.1, draft NRC only when required now, location as estimate + range, answer written once after all tool calls.
 - `mcp_server.py`: `_clean_answer` (drops narration + repeated verdict lines), `list_alarm_events` no longer prints answer-key labels (severity/rate/mile/cause), both tools `readOnlyHint`.
 - Redeployed; eval 20/20; 6 form prompts re-run live and clean. Compressor-start FPs still read as temperature line pack: the SCADA compressor flags sit 5-13 h away from those labels (data, not code).
+
+## 2026-12-17 — Naitik: AWS Quick per-user sign-in + $300 Bedrock cap
+- Cognito pool hardened (admin-only users, deletion protection), managed login v2 with Minfy branding, new client `amazon-quick-user-auth` with the 10 AWS Quick callback URLs, test user for AWS. Quick runtime redeployed with both client IDs allowed (same ARN).
+- Fix found in testing: Quick sends the runtime URL as `resource`; Cognito needs it registered as a resource server or the login ends in `invalid_grant`. Added.
+- Tested end to end inside AWS Quick (test connector "Minfy pipeline user login test"): sign-in → list_alarm_events returned 20 rows. Old connector + Pipeline Ops unchanged and retested.
+- $300/month Bedrock hard cap: emails at $100/$200/$250, auto-block of the 3 runtime roles at $300.
+- Runbook: `docs/quick-user-auth.md`.

@@ -54,5 +54,13 @@ Tools: `query_scada`, `check_operational_context`, `locate_leak`
 
 ## 2026-12-14 — AWS Quick built-in connector (ISV intake)
 - [x] Severity computed in code + redeploy + eval 20/20
-- [ ] Per-user OAuth for Quick: Cognito app client (auth code + PKCE, 11 callback URLs), managed login v2, add client to runtime allowedClients, test user, pool hardening; test as a Quick custom connector
+- [x] Per-user OAuth for Quick: Cognito app client (auth code + PKCE, 10 AWS callback URLs + localhost), managed login v2, add client to runtime allowedClients, test user, pool hardening; tested as a Quick custom connector (2026-12-17)
 - [x] Drop label severity from `list_alarm_events` output; readOnlyHint on both tools; locate_leak/NRC/narration fixes (redeployed, eval 20/20)
+
+## 2026-12-17 — per-user sign-in done, spend cap
+- [x] Resource server for the runtime URL (fixes `invalid_grant` when `resource` is sent)
+- [x] $300/month Bedrock budget + auto deny action; tag `iamPrincipal/agentcore:project-name` activated
+- [ ] Switch the budget filter to the IAM-principal tag once it shows data (~2026-12-18)
+- [ ] Send AWS the client ID/secret + test login over a secure channel (not email)
+- [ ] Delete the "Minfy pipeline user login test" Quick connector once AWS's built-in one is live
+- [ ] Deferred agent fixes (duplicate verdict header, event_id in prompt, 700 psi rule, 49 CFR 191.15, reasoning slips); pin dependencies

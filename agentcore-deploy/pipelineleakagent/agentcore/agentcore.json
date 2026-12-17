@@ -83,7 +83,8 @@
         "customJwtAuthorizer": {
           "discoveryUrl": "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_KZei6Y5NA/.well-known/openid-configuration",
           "allowedClients": [
-            "6qim6vgrdle30pjum5sidkv16b"
+            "6qim6vgrdle30pjum5sidkv16b",
+            "6ut2enhmq38pav0juv8m3surrn"
           ]
         }
       }
